@@ -8,10 +8,11 @@ using static TownState;
 // Phone tab, after the owner's mockup: the phone with its app grid on the left, the open app
 // on a big cream card in the middle, the current gig and today's opportunities on the right.
 public partial class Harbor {
-    static readonly string[] AppNames={"Flippr","Texts","Gigs","Map","Bank-ish","Stonks","Brickly","Hot Tips"};
-    static readonly string[] AppPages={"flippr","texts","jobs","map","bank","market","land","guide"};
-    static readonly string[] AppFills={"ff8a3d","3fbf5c","fc785e","5cc3fc","89fcd0","fed84a","c99efc","c7fa98"};
-    static readonly int[] AppArtIndex={-1,-2,3,2,0,1,4,5};
+    static readonly string[] AppNames={"Flippr","Texts","Gigs","Map","Bank-ish","Stonks","Brickly","Hot Tips","Contacts"};
+    static readonly string[] AppPages={"flippr","texts","jobs","map","bank","market","land","guide","contacts"};
+    static readonly string[] AppFills={"ff8a3d","3fbf5c","fc785e","5cc3fc","89fcd0","fed84a","c99efc","c7fa98","ff9ec4"};
+    static readonly int[] AppArtIndex={-1,-2,3,2,0,1,4,5,-3};
+    static string AppGlyph(int art)=>art==-1?"cart":art==-2?"chat":"book";
     static readonly string[] StickyNotes={"Call mom back\n(she found out)","Rent due Friday.\nProbably.","Do NOT play\nthe slots","Pawn guy owes\nme $5","Buy strings for\nthe Foxtail","Fix the tailgate.\nSomeday."};
     int flipprTab,listScroll;bool byValue;
     void PhoneHub(){
@@ -32,7 +33,7 @@ public partial class Harbor {
         Round(x,y+lift,s,s,AppFills[i],s*.28f);
         int art=AppArtIndex[i];
         if(art>=0)AppArt(x+s*.07f,y+s*.07f+lift,s*.86f,art);
-        else Glyph(art==-1?"cart":"chat",x+s*.22f,y+s*.22f+lift,s*.56f,cLine,AppFills[i]);
+        else Glyph(AppGlyph(art),x+s*.22f,y+s*.22f+lift,s*.56f,cLine,AppFills[i]);
     }
     void PhoneBody(float x,float y,string app){
         float slide=1-Ease(phoneAt,5);
@@ -92,9 +93,9 @@ public partial class Harbor {
         Slab(x,y,w,h,cCream,26,4,8);
         Slab(x+24,y+22,58,58,AppFills[i],15,3,3);
         int art=AppArtIndex[i];
-        if(art>=0)AppArt(x+28,y+26,50,art);else Glyph(art==-1?"cart":"chat",x+38,y+36,30,cLine,AppFills[i]);
-        string[] titles={"Flippr Marketplace","Texts","Gigs","Map","Bank-ish","Stonks","Brickly","Hot Tips"};
-        string[] subs={"One person's junk is your rent money.",state.history.Count+" new. Mom is typing...","Odd jobs around Pinebay. Cash, no questions.","","Vault Bank. 1% a night, no hidden fees. Probably.","Buy low, sell high. Or the other way.","Real estate for people with a pickup.","What the locals won't tell tourists."};
+        if(art>=0)AppArt(x+28,y+26,50,art);else Glyph(AppGlyph(art),x+38,y+36,30,cLine,AppFills[i]);
+        string[] titles={"Flippr Marketplace","Texts","Gigs","Map","Bank-ish","Stonks","Brickly","Hot Tips","Contacts"};
+        string[] subs={"One person's junk is your rent money.",state.history.Count+" new. Mom is typing...","Odd jobs around Pinebay. Cash, no questions.","","Vault Bank. 1% a night, no hidden fees. Probably.","Buy low, sell high. Or the other way.","Real estate for people with a pickup.","What the locals won't tell tourists.","People who pick up when you call. Mostly."};
         D(x+98,y+18,w-120,42,titles[i],32);
         B(x+100,y+56,w-120,24,subs[i],15,cMuted);
         float cy=y+100;
@@ -106,6 +107,7 @@ public partial class Harbor {
             case "market":Stonks(x,cy,w);break;
             case "land":Brickly(x,cy,w);break;
             case "guide":HotTips(x,cy,w);break;
+            case "contacts":ContactsApp(x,cy,w);break;
         }
     }
     // ---------- Flippr ----------

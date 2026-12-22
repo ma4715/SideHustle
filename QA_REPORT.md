@@ -1,3 +1,16 @@
+# Pinebay · po 0.7.2 · Contacts w telefonie
+
+22.12.2026 · Unity 6000.3.28f1 (projekt pozostaje na 6000.3.2f1) · Windows x64 · gałąź continue-creation. Dowody lokalne w `../Playtest072/` i `../Baseline/Playtest072/`. Numer wersji gry bez zmian.
+
+| Próba | Wynik |
+|---|---|
+| Baza | Build bez zmian, baseline.log i baseline2.log po 259 PASS, 0 FAIL. |
+| SH-092 Contacts | contacts.log, contacts2.log i contacts3.log po **264 PASS, 0 FAIL**, kod 0. Pięć nowych prób: wolne zlecenia, stan podczas kursu, zlecenia opłacone, znacznik wybranej osoby niezmieniany przez trwający kurs oraz znacznik następnego przystanku. Obejrzano contacts i contacts-run. Stan jest wyliczany z istniejących pól, bez zmian w zapisie i pakietach LAN. |
+| LAN na jednym komputerze | server.log i guest.log po 12 PASS, kody 0. Bez próby na dwóch komputerach. |
+| Wydajność | Avenue, 1920 × 1080, limit 90. Baza 89,6 i 65,3 FPS, z Contacts 42,3, 89,8 i 68,4 FPS. Spadki wystąpiły w obu buildach przy innych programach działających w tle. Te pomiary nie nadają się do dokładnego porównania. |
+
+**Granice testu.** Bez ręcznego klikania w aplikacji. Unity 6000.3.28f1 przy otwarciu aktualizuje pliki ustawień i pakietów. Przywrócono wersje z repozytorium.
+
 # Pinebay · 0.7.2 · Region, wyprzedaże i fizyka
 
 21.12.2026 · Unity 6000.3.2f1 · Windows x64 · baza 7a8d09f · lokalne dowody w `../Playtest072/`. Poprzedni build pozostaje dostępny. Wszystkie sesje QA używały --playtest, bez zapisu do profilu gracza.

@@ -44,6 +44,18 @@ public partial class TownState {
     public float TipLeft=>tipUntil-(day*24f+hour);
     public bool TruckAtStop=>NextNeighbor>=0&&Vector3.Distance(truck,NeighborSites[NextNeighbor])<25f;
 
+    // What a resident wants from the crew right now. Derived from the fields above,
+    // so the Contacts app adds nothing to saves or LAN snapshots.
+    public enum Lead {Waiting,Offer,Underway,Queued,Done,Quiet}
+    public (Lead kind,int run) LeadFor(int site){
+        if(NextNeighbor==site)return (Lead.Waiting,RunIndex);
+        int own=System.Array.FindIndex(Runs,r=>r.start==site);
+        if(own<0)return (Lead.Quiet,-1);
+        if(RunIndex==own)return (Lead.Underway,own);
+        if(RunPaid(own))return (Lead.Done,own);
+        return (activeRun>0?Lead.Queued:Lead.Offer,own);
+    }
+
     // Encode the expected leg as well as the run so simultaneous messages can
     // never turn a pickup into a delivery or pay twice for the same order.
     string Errand(int id, Vector3 actor){
@@ -161,6 +173,43 @@ public partial class Harbor {
         }
         if(ToonBtn(sx+sw-140,oy+62,124,34,"Pine Pawn",cCream,14))Track("Pine Pawn",Pawn);
     }
+    // Contacts app: who the six residents are, where they stand and what they need today.
+    static readonly string[] ContactRoles={"Hot dog cart","Market stall","Docks","Garage crew","Musician","Party planner"};
+    static readonly string[] ContactFills={cOrange,cLime,cSky,cSun,cPink,cTeal};
+    // NeighborWaypoint moves every "Meet" pin to the next stop of a running job,
+    // so anyone else gets a plain pin that stays where the player put it.
+    void TrackContact(int site){
+        var kind=state.LeadFor(site).kind;
+        if(kind==Lead.Waiting||kind==Lead.Offer)TrackNeighbor(site);
+        else Track(NeighborNames[site],NeighborSites[site]);
+    }
+    string ContactLine(int site){
+        var (kind,run)=state.LeadFor(site);
+        return kind switch {
+            Lead.Waiting=>"Waiting for you  ·  "+Runs[run].title,
+            Lead.Offer=>"Has a gig  ·  "+Runs[run].title+"  ·  "+Cash(Runs[run].fee),
+            Lead.Underway=>Runs[run].title+" is underway",
+            Lead.Queued=>Runs[run].title+"  ·  finish the current run first",
+            Lead.Done=>"Paid today. Back tomorrow",
+            _=>"Helps with "+string.Join(", ",Runs.Where(r=>r.via==site||r.end==site).Select(r=>r.title))
+        };
+    }
+    void ContactsApp(float x,float y,float w){
+        float sx=x+24,sw=w-48;
+        for(int i=0;i<NeighborNames.Length;i++){
+            var kind=state.LeadFor(i).kind;
+            bool waiting=kind==Lead.Waiting,offer=kind==Lead.Offer;
+            float ry=y+i*86;
+            Slab(sx,ry,sw,74,waiting?"ffffff":cPaper,16,3,waiting?5:3);
+            Dot(sx+40,ry+37,46,ContactFills[i],3);
+            DOut(sx+15,ry+12,50,50,NeighborNames[i].Substring(0,1),23);
+            D(sx+78,ry+3,120,28,NeighborNames[i],19);
+            B(sx+90+Wd(NeighborNames[i],19),ry+6,180,22,ContactRoles[i],13,cMuted);
+            B(sx+78,ry+27,sw-220,22,Borough.Area(NeighborSites[i])+"  ·  "+Mathf.RoundToInt(Distance(NeighborSites[i]))+" m away",13,cMuted);
+            B(sx+78,ry+47,sw-220,22,ContactLine(i),13,waiting?cBerry:offer?cLeafDk:"4a4050");
+            if(ToonBtn(sx+sw-128,ry+17,112,40,waiting?"Meet":"Find",waiting?cLeaf:offer?cSun:cCream,16))TrackContact(i);
+        }
+    }
     void NeighborDialog(){
         int site=selected;
         bool running=state.activeRun>0;
@@ -217,16 +266,19 @@ public partial class Harbor {
     void NeighborChecks(){
         var s=TownState.Fresh();
         int initial=s.wallet;
+        Must(s.LeadFor(0)==(Lead.Offer,0)&&s.LeadFor(4)==(Lead.Offer,1)&&s.LeadFor(1).kind==Lead.Quiet,"contacts list open gigs");
         s.Act("errand",0,NeighborSites[0]+Vector3.right*10,Vector3.zero);
         Must(s.activeRun==0,"reject remote errand");
         void At(int id,int stop)=>s.Act("errand",id,NeighborSites[stop],Vector3.zero);
         At(0,0);At(2,3);At(3,4);
         Must(s.NextNeighbor==1&&s.wallet==initial,"shared errand has ordered stops");
+        Must(s.LeadFor(1)==(Lead.Waiting,0)&&s.LeadFor(0).kind==Lead.Underway&&s.LeadFor(4).kind==Lead.Queued,"contacts follow the active run");
         At(1,1);
         s=JsonUtility.FromJson<TownState>(JsonUtility.ToJson(s));
         Must(s.NextNeighbor==3&&s.TipLeft>0,"errand survives save");
         At(2,3);At(2,3);At(0,0);
         Must(s.activeRun==0&&s.runsDelivered==1&&s.wallet==initial+205,"one lunch payout with tip");
+        Must(s.LeadFor(0).kind==Lead.Done&&s.LeadFor(5).kind==Lead.Offer,"contacts mark paid gigs");
         At(3,4);s.truck=NeighborSites[2]+Vector3.right*40;At(4,2);
         Must(!s.AmpOnRoof&&s.NextNeighbor==2,"no remote loading");
         s.truck=NeighborSites[2];At(4,2);

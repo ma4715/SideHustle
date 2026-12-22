@@ -107,7 +107,7 @@ public partial class Harbor{
         yield return YardChecks();
         var fan=new Find{id=++state.seq,kind=5,wear=80,bag=true};state.finds.Add(fan);HoldItem(fan.id);yield return new WaitForSecondsRealtime(.46f);yield return Shot("fan");state.finds.Remove(fan);HoldItem(1);ScreenPage("bag");yield return Shot("bag");
         ScreenPage("phone");yield return Shot("phone");
-        ScreenPage("map");yield return Shot("map");ScreenPage("jobs");yield return Shot("jobs");
+        ScreenPage("map");yield return Shot("map");ScreenPage("jobs");yield return Shot("jobs");ScreenPage("contacts");yield return Shot("contacts");
         ScreenPage("market");yield return Shot("stocks");
         Request("buy",1);Request("trade",1);Request("deposit");Request("withdraw");
         Must(state.wallet==200&&state.Equity==0,"bank and market");
@@ -290,7 +290,11 @@ public partial class Harbor{
             Must(action=="neighbor"&&target==i,"meet "+NeighborNames[i]);
             yield return new WaitForSecondsRealtime(.32f);
             yield return Shot("meet"+i);
-            if(i==0){Interact();yield return new WaitForSecondsRealtime(1.8f);yield return Shot("ray");ScreenPage("");Request("errand",0);notice="";}
+            if(i==0){Interact();yield return new WaitForSecondsRealtime(1.8f);yield return Shot("ray");ScreenPage("");Request("errand",0);notice="";
+                ScreenPage("contacts");yield return Shot("contacts-run");
+                TrackContact(0);NeighborWaypoint();Must(page==""&&marker==NeighborSites[0],"contact pin stays put during a run");
+                TrackContact(1);NeighborWaypoint();Must(markerName.StartsWith("Meet June")&&marker==NeighborSites[1],"contact pin follows the next stop");
+                markerName="";}
             if(i==1)Request("errand",1);
             if(i==3)Request("errand",2);
         }

@@ -12,7 +12,7 @@ public partial class Harbor {
     const string dark="1d2330",dark2="343c4a",foam="fff8e4",mint="83dbb2",yellow="ffbc39",sub="c5c6c7",coral="ff9068";
     string[] locals={"Maya","Al","Jules","Terry","Jo","Lou","Oscar"};
     string[] tips={"Auremont watches turn up at the ranger cabin. Most are fakes, though.","Repair tools at a workbench before selling them.","Over at Pine Pawn, check the special order first.","New finds wash up by the pier every morning.","A storage shed doubles your bag space.","Put cash in Vault to earn 1% at midnight.","The view from the pier is worth the walk."};
-    string[] pages={"bank","market","map","jobs","land","guide","flippr","texts"};
+    string[] pages={"bank","market","map","jobs","land","guide","flippr","texts","contacts"};
     GUIStyle textStyle;
     void LoadUI(){
         MakeAtlas();
